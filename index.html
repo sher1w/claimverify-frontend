@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ClaimVerify</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        :root {
+            --bg: #F6F7F9;
+            --surface: #FFFFFF;
+            --border: #E4E7EC;
+            --text: #12151B;
+            --text-soft: #6B7280;
+            --text-faint: #9CA3AF;
+            --accent: #4338CA;
+            --accent-soft: #EEF0FD;
+            --real: #15803D;
+            --real-bg: #EDF7F0;
+            --fake: #B91C1C;
+            --fake-bg: #FCEEEC;
+            --radius: 10px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 56px 20px 80px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .brand-name {
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            font-size: 16px;
+            letter-spacing: -0.01em;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-soft);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 5px 10px 5px 8px;
+            border-radius: 999px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-faint);
+        }
+        .dot.online { background: var(--real); }
+        .dot.offline { background: var(--fake); }
+
+        .intro {
+            margin-bottom: 24px;
+        }
+
+        .intro h1 {
+            font-family: 'Sora', sans-serif;
+            font-weight: 600;
+            font-size: 22px;
+            letter-spacing: -0.015em;
+            margin: 0 0 6px;
+        }
+
+        .intro p {
+            font-size: 14px;
+            color: var(--text-soft);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, 0.03);
+        }
+
+        .card-title {
+            font-family: 'Sora', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-soft);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin: 0 0 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text-soft);
+            margin-bottom: 6px;
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        textarea {
+            min-height: 84px;
+            resize: vertical;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+        .row > .field { flex: 1; }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        button {
+            font-family: 'Inter', sans-serif;
+            font-size: 13.5px;
+            font-weight: 500;
+            border-radius: 8px;
+            padding: 10px 16px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.15s ease, opacity 0.15s ease;
+        }
+
+        button.primary {
+            background: var(--accent);
+            color: white;
+            flex: 1;
+        }
+        button.primary:hover { background: #372DAB; }
+        button.primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        button.ghost {
+            background: transparent;
+            color: var(--text-soft);
+            border-color: var(--border);
+        }
+        button.ghost:hover { background: var(--bg); color: var(--text); }
+
+        .helper {
+            font-size: 12px;
+            color: var(--text-faint);
+            margin-top: 10px;
+        }
+
+        .msg {
+            font-size: 12.5px;
+            margin-top: 12px;
+            padding: 8px 10px;
+            border-radius: 6px;
+        }
+        .msg.error { background: var(--fake-bg); color: var(--fake); }
+        .msg.success { background: var(--real-bg); color: var(--real); }
+
+        .result {
+            display: none;
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+        }
+
+        .verdict-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Sora', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 999px;
+        }
+        .badge.real { background: var(--real-bg); color: var(--real); }
+        .badge.fake { background: var(--fake-bg); color: var(--fake); }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .confidence-label {
+            font-size: 12px;
+            color: var(--text-faint);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .claim-quote {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.5px;
+            color: var(--text-soft);
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 11.5px;
+            color: var(--text-faint);
+            margin-top: 32px;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="app">
+
+    <header>
+        <div class="brand">
+            <div class="brand-mark">CV</div>
+            <div class="brand-name">ClaimVerify</div>
+        </div>
+        <div class="status-pill">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Checking…</span>
+        </div>
+    </header>
+
+    <div class="intro">
+        <h1>Verify a claim</h1>
+        <p>Check whether a statement in Hindi or Konkani is likely real or fabricated.</p>
+    </div>
+
+    <!-- AUTH -->
+    <div class="card" id="authSection">
+        <p class="card-title">Sign in</p>
+        <div class="row">
+            <div class="field">
+                <label>Username</label>
+                <input type="text" id="username" value="testuser">
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" id="password" value="testpass">
+            </div>
+        </div>
+        <div class="actions">
+            <button class="primary" onclick="login()">Log in</button>
+            <button class="ghost" onclick="register()">Register</button>
+        </div>
+        <div id="authMsg"></div>
+    </div>
+
+    <!-- CHECK -->
+    <div class="card hidden" id="checkSection">
+        <p class="card-title">Submit a claim</p>
+        <div class="field">
+            <label>Claim text</label>
+            <textarea id="claimText">भारताची राजधानी नवी दिल्ली आसा.</textarea>
+        </div>
+        <div class="actions">
+            <button class="primary" onclick="checkClaim()" id="checkBtn">Verify claim</button>
+            <button class="ghost" onclick="logout()">Log out</button>
+        </div>
+        <div id="checkMsg"></div>
+
+        <div class="result" id="result">
+            <div class="verdict-row">
+                <span class="badge" id="badge"><span class="badge-dot"></span><span id="badgeText">REAL</span></span>
+                <span class="confidence-label" id="confidenceEl"></span>
+            </div>
+            <div class="claim-quote" id="claimEcho"></div>
+        </div>
+    </div>
+
+    <footer>Local instance — connects to http://localhost:8080</footer>
+
+</div>
+
+<script>
+    const API = "http://localhost:8080";
+    let token = null;
+
+    async function checkHealth() {
+        const dot = document.getElementById('statusDot');
+        const text = document.getElementById('statusText');
+        try {
+            const res = await fetch(API + "/health");
+            if (res.ok) {
+                dot.className = "dot online";
+                text.textContent = "Connected";
+            } else { throw new Error(); }
+        } catch {
+            dot.className = "dot offline";
+            text.textContent = "Backend offline";
+        }
+    }
+    checkHealth();
+
+    function showMsg(elId, text, type) {
+        document.getElementById(elId).innerHTML = `<div class="msg ${type}">${text}</div>`;
+    }
+
+    async function register() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        try {
+            const res = await fetch(API + "/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+            if (res.ok) {
+                showMsg('authMsg', 'Registered — now click Log in.', 'success');
+            } else {
+                const t = await res.text();
+                showMsg('authMsg', 'Registration failed: ' + (t || res.status), 'error');
+            }
+        } catch (e) {
+            showMsg('authMsg', 'Could not reach backend: ' + e.message, 'error');
+        }
+    }
+
+    async function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        try {
+            const res = await fetch(API + "/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, password })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                token = data.token;
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('checkSection').classList.remove('hidden');
+            } else {
+                showMsg('authMsg', 'Login failed — register first if this is a new user.', 'error');
+            }
+        } catch (e) {
+            showMsg('authMsg', 'Could not reach backend: ' + e.message, 'error');
+        }
+    }
+
+    function logout() {
+        token = null;
+        document.getElementById('checkSection').classList.add('hidden');
+        document.getElementById('authSection').classList.remove('hidden');
+        document.getElementById('result').style.display = 'none';
+    }
+
+    async function checkClaim() {
+        const claimText = document.getElementById('claimText').value.trim();
+        if (!claimText) return;
+        const btn = document.getElementById('checkBtn');
+        btn.disabled = true;
+        btn.textContent = "Checking…";
+        document.getElementById('checkMsg').innerHTML = '';
+        document.getElementById('result').style.display = 'none';
+
+        try {
+            const res = await fetch(API + "/check", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json; charset=utf-8",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({ claimText })
+            });
+
+            if (!res.ok) {
+                showMsg('checkMsg', 'Request failed: ' + res.status, 'error');
+                return;
+            }
+
+            const data = await res.json();
+            const verdict = (data.verdict || '').toUpperCase();
+            const isReal = verdict === 'REAL';
+
+            document.getElementById('badge').className = 'badge ' + (isReal ? 'real' : 'fake');
+            document.getElementById('badgeText').textContent = verdict || 'UNKNOWN';
+            document.getElementById('confidenceEl').textContent =
+                data.confidence !== undefined ? `${(data.confidence * 100).toFixed(1)}% confidence` : '';
+            document.getElementById('claimEcho').textContent = claimText;
+            document.getElementById('result').style.display = 'block';
+        } catch (e) {
+            showMsg('checkMsg', 'Could not reach backend: ' + e.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Verify claim";
+        }
+    }
+</script>
+
+</body>
+</html>
